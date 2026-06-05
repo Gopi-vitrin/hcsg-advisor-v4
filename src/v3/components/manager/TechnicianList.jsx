@@ -1,6 +1,8 @@
 import { Users, ChevronRight } from 'lucide-react'
 import { TECHNICIANS } from '../../data'
 
+const BC = { fontFamily: "'Barlow Condensed', sans-serif" }
+
 const RECENCY_STYLES = {
   now: { badge: 'bg-hcsg-orange/15 text-hcsg-orange', dot: 'bg-hcsg-orange animate-pulse' },
   '2h': { badge: 'bg-amber-100 text-amber-700', dot: 'bg-hcsg-amber' },
@@ -14,7 +16,7 @@ export default function TechnicianList({ onSelect }) {
   return (
     <div className="p-8 h-full flex flex-col">
       <div className="mb-6">
-        <h1 className="text-2xl font-black text-hcsg-navy">Technicians</h1>
+        <h1 className="text-3xl font-black text-hcsg-navy" style={BC}>TECHNICIANS</h1>
         <p className="text-sm text-hcsg-muted mt-1">Gulf Coast Region · {TECHNICIANS.length} technicians</p>
       </div>
 

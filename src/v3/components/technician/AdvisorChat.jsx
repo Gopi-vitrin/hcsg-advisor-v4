@@ -1,16 +1,18 @@
 import { useState, useRef, useEffect } from 'react'
-import { ArrowLeft, Mic, MicOff, Send, BookOpen, Star, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Mic, MicOff, Send, BookOpen, Star, ChevronDown } from 'lucide-react'
 import { AI_RESPONSES, SUGGESTED_PROMPTS } from '../../data'
 
-export default function AdvisorChat({ equipment, onBack }) {
-  const [messages, setMessages] = useState([])
+const BC = { fontFamily: "'Barlow Condensed', sans-serif" }
+
+export default function AdvisorChat({ equipment, onBack, initialMessages }) {
+  const [messages, setMessages] = useState(initialMessages || [])
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [listeningVoice, setListeningVoice] = useState(false)
   const [openRefKey, setOpenRefKey] = useState(null)
-  const [showChips, setShowChips] = useState(true)
+  const [showChips, setShowChips] = useState(!initialMessages || initialMessages.length === 0)
   const scrollRef = useRef(null)
-  const responseIdx = useRef(0)
+  const responseIdx = useRef(initialMessages ? initialMessages.filter(m => m.role === 'ai').length : 0)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -55,7 +57,6 @@ export default function AdvisorChat({ equipment, onBack }) {
       if (input.trim()) send(input)
     } else {
       setListeningVoice(true)
-      // Simulate voice capture after 2.5s
       setTimeout(() => {
         setInput("It won't lift past halfway. The hoist makes a humming sound and just stops.")
         setListeningVoice(false)
@@ -75,8 +76,8 @@ export default function AdvisorChat({ equipment, onBack }) {
             <ArrowLeft size={15} className="text-hcsg-muted" />
           </button>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-sm text-hcsg-navy truncate">{equipment?.model}</div>
-            <div className="text-xs text-hcsg-muted truncate">{equipment?.serial} · {equipment?.type}</div>
+            <div className="font-bold text-sm text-hcsg-navy truncate" style={BC}>{equipment?.model || 'Equipment Advisor'}</div>
+            <div className="text-xs text-hcsg-muted truncate">{equipment?.serial ? `${equipment.serial} · ` : ''}{equipment?.type || 'AI Advisor'}</div>
           </div>
           <div className="w-8 h-8 rounded-full bg-hcsg-orange flex items-center justify-center shrink-0">
             <BookOpen size={14} className="text-white" />
@@ -89,8 +90,16 @@ export default function AdvisorChat({ equipment, onBack }) {
         {messages.length === 0 && (
           <div className="text-center py-10">
             <div className="text-4xl mb-3">🔧</div>
-            <div className="font-bold text-hcsg-navy text-sm mb-1">What's the issue?</div>
+            <div className="font-bold text-hcsg-navy text-sm mb-1" style={BC}>WHAT'S THE ISSUE?</div>
             <div className="text-xs text-hcsg-muted">Describe the fault or ask a question.<br />I'll search the manual and past jobs.</div>
+          </div>
+        )}
+
+        {initialMessages && initialMessages.length > 0 && (
+          <div className="text-center">
+            <span className="text-[10px] text-hcsg-muted bg-hcsg-surface px-3 py-1 rounded-full border border-hcsg-light-gray">
+              Resumed session · {initialMessages.length} previous messages
+            </span>
           </div>
         )}
 
@@ -182,26 +191,27 @@ function MessageBubble({ msg, openRefKey, setOpenRefKey }) {
         )}
         <div className="text-sm leading-relaxed">{parseBold(msg.text)}</div>
 
-        {/* Manual references */}
+        {/* Manual references — prominent source citations */}
         {msg.refs && msg.refs.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 space-y-1.5">
+            <div className="text-[10px] font-semibold text-hcsg-muted uppercase tracking-wider" style={BC}>Sources</div>
             {msg.refs.map((ref, i) => {
               const key = `${msg.id}-${i}`
               const isOpen = openRefKey === key
               return (
-                <div key={i} className="w-full">
+                <div key={i}>
                   <button
                     onClick={() => setOpenRefKey(isOpen ? null : key)}
-                    className="flex items-center gap-1.5 bg-white text-hcsg-blue text-xs px-2.5 py-1 rounded-full border border-blue-200 font-medium hover:bg-blue-50 transition-colors"
+                    className="w-full flex items-center gap-2 bg-white border border-hcsg-orange/30 text-hcsg-orange text-xs px-3 py-2 rounded-xl font-semibold hover:bg-orange-50 transition-colors text-left"
                   >
-                    <BookOpen size={10} />
-                    {ref.label}
-                    <ChevronRight size={10} className={`transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                    <BookOpen size={12} className="shrink-0" />
+                    <span className="flex-1">{ref.label}</span>
+                    <ChevronDown size={11} className={`shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && (
-                    <div className="mt-1 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2 text-xs text-hcsg-blue">
-                      📖 <strong>{ref.label}</strong> — opening page {ref.page}
-                      <span className="text-hcsg-muted ml-1">(simulated)</span>
+                    <div className="mt-1 bg-orange-50 border border-hcsg-orange/20 rounded-xl px-3 py-2.5 text-xs text-hcsg-navy">
+                      <span className="font-bold">{ref.label}</span> — page {ref.page}
+                      <div className="text-hcsg-muted mt-0.5">{ref.note || 'Tap to open in document viewer · simulated'}</div>
                     </div>
                   )}
                 </div>
@@ -210,17 +220,23 @@ function MessageBubble({ msg, openRefKey, setOpenRefKey }) {
           </div>
         )}
 
-        {/* Work-order learning citation */}
+        {/* Work-order learning citation — the differentiator */}
         {msg.workOrderCitation && (
-          <div className="mt-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
-            <div className="flex items-center gap-1.5 mb-1">
-              <Star size={11} className="text-amber-500 fill-amber-500" />
-              <span className="text-xs font-bold text-amber-700">Past resolution</span>
-              <span className="text-[10px] text-amber-400 ml-0.5">· simulated</span>
+          <div className="mt-3 bg-amber-50 border border-amber-300 rounded-xl overflow-hidden">
+            <div className="flex items-center gap-2 px-3 py-2 bg-amber-100 border-b border-amber-200">
+              <Star size={12} className="text-amber-600 fill-amber-600 shrink-0" />
+              <span className="text-xs font-black text-amber-800 uppercase tracking-wide" style={BC}>Past Job Match</span>
+              <span className="text-[10px] text-amber-500 ml-auto">· simulated</span>
             </div>
-            <div className="text-xs font-semibold text-amber-800">{msg.workOrderCitation.text}</div>
-            <div className="text-xs text-amber-700 mt-0.5 leading-relaxed">{msg.workOrderCitation.resolution}</div>
-            <div className="text-[10px] text-amber-500 mt-1">{msg.workOrderCitation.techName} · {msg.workOrderCitation.date}</div>
+            <div className="px-3 py-2.5">
+              <div className="text-xs font-bold text-amber-900 mb-0.5">{msg.workOrderCitation.text}</div>
+              <div className="text-xs text-amber-800 leading-relaxed">{msg.workOrderCitation.resolution}</div>
+              <div className="text-[10px] text-amber-500 mt-1.5 flex items-center gap-1">
+                <span className="font-medium">{msg.workOrderCitation.techName}</span>
+                <span>·</span>
+                <span>{msg.workOrderCitation.date}</span>
+              </div>
+            </div>
           </div>
         )}
 

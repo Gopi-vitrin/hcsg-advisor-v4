@@ -12,6 +12,7 @@ export default function App() {
   const [techScreen, setTechScreen] = useState('home')
   const [selectedEquipment, setSelectedEquipment] = useState(null)
   const [identifyMethod, setIdentifyMethod] = useState(null)
+  const [resumedMessages, setResumedMessages] = useState(null)
 
   function handleLogin(r) {
     setRole(r)
@@ -25,13 +26,21 @@ export default function App() {
   }
 
   function handleConfirm() {
+    setResumedMessages(null)
     setTechScreen('chat')
   }
 
   function handleBackToHome() {
     setSelectedEquipment(null)
     setIdentifyMethod(null)
+    setResumedMessages(null)
     setTechScreen('home')
+  }
+
+  function handleResumeSession(session) {
+    setSelectedEquipment(session.equipmentRef || { model: session.equipment, serial: '', type: '' })
+    setResumedMessages(session.messages || [])
+    setTechScreen('chat')
   }
 
   if (role === 'login') {
@@ -68,11 +77,15 @@ export default function App() {
         {techScreen === 'chat' && (
           <AdvisorChat
             equipment={selectedEquipment}
+            initialMessages={resumedMessages}
             onBack={handleBackToHome}
           />
         )}
         {techScreen === 'mywork' && (
-          <MyWork onBack={() => setTechScreen('home')} />
+          <MyWork
+            onBack={() => setTechScreen('home')}
+            onResume={handleResumeSession}
+          />
         )}
         {techScreen === 'settings' && (
           <TechSettings

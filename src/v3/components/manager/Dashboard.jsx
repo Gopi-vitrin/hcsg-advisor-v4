@@ -1,6 +1,8 @@
 import { MessageSquare, TrendingUp, Activity, CheckCircle, Clock } from 'lucide-react'
 import { LIVE_QUERIES, TOP_QUERIES, TECHNICIANS } from '../../data'
 
+const BC = { fontFamily: "'Barlow Condensed', sans-serif" }
+
 const STATUS_STYLES = {
   active: { label: 'Active', dot: 'bg-hcsg-orange', text: 'text-hcsg-orange' },
   idle: { label: 'Idle', dot: 'bg-hcsg-amber', text: 'text-hcsg-amber' },
@@ -12,7 +14,7 @@ export default function Dashboard({ onViewTech }) {
     <div className="p-8 h-full flex flex-col">
       {/* Page header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-black text-hcsg-navy">Dashboard</h1>
+        <h1 className="text-3xl font-black text-hcsg-navy" style={BC}>DASHBOARD</h1>
         <p className="text-sm text-hcsg-muted mt-1">Live field activity — Gulf Coast Region</p>
       </div>
 
